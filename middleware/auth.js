@@ -7,7 +7,6 @@ module.exports = (requeteClient, reponseServeur, next) => {//Ici on exporte une 
         // On récupère le texte brut envoyé par le client dans l'en-tête de sa requête (ex: "Bearer xyz123")
         const autorisationInHeader = requeteClient.headers.authorization;//Recupere "authorization" de la requête
 
-
         // On sépare le mot "Bearer" du token lui-même (qui est après l'espace)
         // On coupe ce texte à chaque espace, et on prend le 2ème morceau (le token seul, sans le mot "Bearer")
         const token = autorisationInHeader.split(' ')[1];

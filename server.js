@@ -11,6 +11,7 @@ const modeleUser = require("./models/User");//Import du modèle de User.
 const gestionUtilisateur = require("./controllers/user");
 //Middlewares
 const verificationBillet = require("./middleware/auth");
+const optimisationImage = require("./middleware/optimize-image");
 
 const AppExpressAPI = express();//Création de l'API Express
 
@@ -60,7 +61,7 @@ AppExpressAPI.get("/api/books", (requeteClient, reponseServeur, next) => {//RECU
     //Envoie une erreur si la requête échoue.
 })
 
-AppExpressAPI.post("/api/books", verificationBillet, gestionFichierImage, (requeteClient, reponseServeur, next) => {//CREATION LIVRE
+AppExpressAPI.post("/api/books", verificationBillet, gestionFichierImage, optimisationImage, (requeteClient, reponseServeur, next) => {//CREATION LIVRE
     if (!requeteClient.file) { // Si l'objet requeteClient.file n'existe pas (pas d'image envoyée)
     return reponseServeur.status(400).json({ error: "Veuillez ajouter une image" }); // On bloque et on renvoie une erreur 400
     };
@@ -97,7 +98,7 @@ AppExpressAPI.get("/api/books/:id", (requeteClient, reponseServeur, next) => {//
     .catch(error => reponseServeur.status(400).json({error}));
 });
 
-AppExpressAPI.put("/api/books/:id", verificationBillet, gestionFichierImage, (requeteClient, reponseServeur, next) => {//MODIFICATION LIVRE
+AppExpressAPI.put("/api/books/:id", verificationBillet, gestionFichierImage, optimisationImage, (requeteClient, reponseServeur, next) => {//MODIFICATION LIVRE
     if(requeteClient.file) {
         modeleBook.findById(requeteClient.params.id)
         .then((ancienLivre) => {
@@ -135,6 +136,31 @@ AppExpressAPI.delete("/api/books/:id", verificationBillet, (requeteClient, repon
     .catch(error => reponseServeur.status(404).json({error}));
 });
 
+
+
+//=========================================================================================RATINGS.
+AppExpressAPI.post("/api/books/:id/rating", verificationBillet, (requeteClient, reponseServeur, next) => {
+    console.log("ROUTE RATING ATTEINTE")
+    modeleBook.findById(requeteClient.params.id)
+    .then((livre) => {
+        if (livre.ratings.some(rating => rating.userId === requeteClient.userId)) {//methode .some
+            return reponseServeur.status(401).json({ error: "Vous avez déjà noté ce livre" });
+        }
+
+        if (requeteClient.body.rating < 0 || requeteClient.body.rating > 5) {
+            return reponseServeur.status(400).json({ error: "La note doit être entre 0 et 5" })
+        }
+        livre.ratings.push({ userId: requeteClient.userId, grade: requeteClient.body.rating });//Ajoute l'objet avec le bon userId et la note reçue du frontend
+
+        const sommeDesNotes = livre.ratings.reduce((total, note) => total + note.grade, 0);//Additionne toutes les "grade" du tableau, en commençant à 0
+        livre.averageRating = Math.round(sommeDesNotes / livre.ratings.length);//Divise la somme par le nombre de notes et arrondit le résultat
+
+        livre.save()
+        .then((livreMisAJour) => reponseServeur.status(200).json(livreMisAJour))
+        .catch(error => reponseServeur.status(400).json({ error }));
+    })
+    .catch(error => reponseServeur.status(400).json({error}));
+});
 
 
 
