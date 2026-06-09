@@ -1,4 +1,4 @@
-const sharp = require("sharp");
+const sharp = require("sharp");//librairie backend
 const fs = require('fs');//Outil de gestion des fichiers de Node
 
 module.exports = (requeteClient, reponseServeur, next) => {
@@ -7,17 +7,17 @@ module.exports = (requeteClient, reponseServeur, next) => {
         }
 
     const cheminFichier = requeteClient.file.path;//récupère le chemin du fichier généré par multer
-    const cheminTemporaire = cheminFichier + "_temp"; // On crée un nom de fichier temporaire
-    //Récupère le nom du fichier pour le renommer + tard si besoin
+    const cheminTemporaire = cheminFichier + "_temp"; //Crée un nom de fichier temporaire
+    //Récupère nom du fichier pour le renommer + tard si besoin
     // const nomFichier = requeteClient.file.filename; 
 
-    sharp(cheminFichier) // Charge l'image en mémoire
-    .resize(800, null, { fit: 'inside' }) // Redimensionne
-    .toFile(cheminTemporaire) // Sauvegarde l'image optimisée sous le nom temporaire (pas de conflit !)
+    sharp(cheminFichier)//Charge image en mémoire
+    .resize(800, null, { fit: 'inside' })//Redimensionne
+    .toFile(cheminTemporaire)//Sauvegarde image optimisée sous nom temporaire (pas de conflit !)
     .then(() => {
-        fs.unlinkSync(cheminFichier); // Supprime l'ancienne image lourde
-        fs.renameSync(cheminTemporaire, cheminFichier); // Renomme le fichier temporaire avec le vrai nom
-        next(); // Le fichier est optimisé et a le bon nom, on passe à la route
+        fs.unlinkSync(cheminFichier);//Supprime ancienne image lourde
+        fs.renameSync(cheminTemporaire, cheminFichier);//Renomme le fichier temporaire avec le vrai nom
+        next();//Le fichier est optimisé et a le bon nom, passe à la route.
     })
     .catch(error => {
         console.log(error); 
